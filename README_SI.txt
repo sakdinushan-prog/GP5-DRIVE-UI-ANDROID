@@ -18,3 +18,10 @@ APK build කිරීම:
 5. Install කළ පසු Home button ඔබා GP5 DRIVE UI තෝරන්න. "Always" තෝරන්න.
 
 Player එකේ system firmware එක HOME launcher වෙනස් කිරීමට ඉඩ නොදෙන්නේ නම් default launcher ලෙස තෝරාගැනීම සීමා විය හැක.
+
+
+Dashboard update:
+- Preserves the existing black/orange GP5 DRIVE UI theme and music/navigation/app panels.
+- Adds the supplied white Honda Fit GP5 photo in the center panel.
+- Adds a GPS speedometer using Android location updates; grant location permission and enable GPS.
+- Fuel, engine temperature and gear remain '--' until a compatible OBD-II adapter/data integration is configured.
