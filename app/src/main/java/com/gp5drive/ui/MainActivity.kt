@@ -208,8 +208,9 @@ class MainActivity : Activity(), LocationListener {
             "♫\nMUSIC" to { launchMusic() },
             "▣\nVIDEO" to { launchByIntent(Intent(Intent.ACTION_VIEW)) },
             "☎\nPHONE" to { launchPhone() },
-            "◉\nRADIO" to { toast("Open the factory Radio app from the player.") },
-            "◎\nBT" to { openBluetooth() },
+            "▶\nYOUTUBE" to { launchYouTube() },
+            "◉\nRADIO" to { launchRadio() },
+            "♫\nBT MUSIC" to { launchBluetoothMusic() },
             "⚙\nSETTINGS" to { launchSettings() },
             "▦\nAPPS" to { showApps() }
         )
@@ -222,7 +223,7 @@ class MainActivity : Activity(), LocationListener {
                 setBackgroundColor(Color.TRANSPARENT)
                 setOnClickListener { item.second() }
             }
-            bottom.addView(button, LinearLayout.LayoutParams(0, dp(53), 1f))
+            bottom.addView(button, LinearLayout.LayoutParams(0, dp(58), 1f))
         }
         page.addView(bottom)
         setContentView(page)
@@ -382,6 +383,38 @@ class MainActivity : Activity(), LocationListener {
     private fun launchMaps() {
         val intent = packageManager.getLaunchIntentForPackage("com.google.android.apps.maps")
         if (intent != null) startActivity(intent) else toast("Install or enable a navigation app first.")
+    }
+
+    private fun launchYouTube() {
+        val intent = packageManager.getLaunchIntentForPackage("com.google.android.youtube")
+        if (intent != null) {
+            launchByIntent(intent)
+        } else {
+            launchByIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com")))
+        }
+    }
+
+    private fun launchRadio() {
+        // Factory radio apps use manufacturer-specific package names, so show a safe fallback.
+        val radioApp = packageManager.getInstalledApplications(0).firstOrNull {
+            val appName = packageManager.getApplicationLabel(it).toString().lowercase(Locale.ROOT)
+            appName.contains("radio") && packageManager.getLaunchIntentForPackage(it.packageName) != null
+        }
+        val intent = radioApp?.let { packageManager.getLaunchIntentForPackage(it.packageName) }
+        if (intent != null) launchByIntent(intent)
+        else toast("Use the player's physical RADIO app/key to open FM Radio.")
+    }
+
+    private fun launchBluetoothMusic() {
+        val apps = packageManager.getInstalledApplications(0)
+        val btMusicApp = apps.firstOrNull {
+            val appName = packageManager.getApplicationLabel(it).toString().lowercase(Locale.ROOT)
+            (appName.contains("bluetooth") || appName.contains("bt")) &&
+                (appName.contains("music") || appName.contains("audio")) &&
+                packageManager.getLaunchIntentForPackage(it.packageName) != null
+        }
+        val intent = btMusicApp?.let { packageManager.getLaunchIntentForPackage(it.packageName) }
+        if (intent != null) launchByIntent(intent) else openBluetooth()
     }
 
     private fun launchPhone() = launchByIntent(Intent(Intent.ACTION_DIAL))
